@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黑衣红鼓，鼓阵如山｜凉州攻鼓子</title>
+<style>
+:root{
+  --ink:#120b08;
+  --red:#8c1410;
+  --deep:#3b0907;
+  --gold:#e8b94a;
+  --paper:#f6ecd7;
+  --muted:#cbb993;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--paper);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+#stage{position:relative;width:100%;height:100%;overflow:hidden;background:
+  radial-gradient(circle at 50% 30%, rgba(140,20,16,.35), transparent 55%),
+  linear-gradient(180deg,#1a0d09,#070403)}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;opacity:0;pointer-events:none;transition:opacity .55s ease;transform:scale(1.02)}
+.page.active{opacity:1;pointer-events:auto;transform:scale(1)}
+.cover{text-align:center}
+.cover .seal{width:86px;height:86px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;margin:0 auto 28px;color:var(--gold);font-size:30px;letter-spacing:4px}
+.cover h1{font-size:clamp(28px,6vw,52px);letter-spacing:8px;color:var(--gold);font-weight:800}
+.cover .sub{margin-top:18px;color:var(--muted);letter-spacing:6px;font-size:15px}
+.cover .line{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:30px auto}
+.kicker{font-size:13px;letter-spacing:6px;color:var(--gold);margin-bottom:18px}
+h2.title{font-size:clamp(24px,5vw,38px);letter-spacing:6px;margin-bottom:22px;text-align:center}
+.card{width:min(680px,100%);background:rgba(255,255,255,.045);border:1px solid rgba(232,185,74,.22);border-radius:16px;padding:22px}
+.card p{line-height:1.9;color:#e7dcc6;font-size:15px}
+.toc{width:min(560px,100%);display:flex;flex-direction:column;gap:14px}
+.toc-item{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border:1px solid rgba(232,185,74,.25);border-radius:14px;background:rgba(140,20,16,.18);cursor:pointer;transition:.25s}
+.toc-item:hover{border-color:var(--gold);transform:translateX(4px)}
+.toc-item span{color:var(--muted);font-size:13px}
+.toc-item b{color:var(--gold);font-size:20px;letter-spacing:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:min(760px,100%)}
+.clickable{cursor:pointer}
+.clickable:hover{border-color:var(--gold)}
+.tag{display:inline-block;font-size:12px;color:var(--deep);background:var(--gold);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.btn{border:1px solid var(--gold);background:linear-gradient(180deg,#a0211a,#6f0f0b);color:#fff;border-radius:999px;padding:12px 26px;font-size:15px;letter-spacing:2px;cursor:pointer;margin-top:18px}
+.btn.ghost{background:transparent;color:var(--gold)}
+.nav{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:18px;z-index:20}
+.nav button{background:rgba(0,0,0,.45);border:1px solid rgba(232,185,74,.4);color:var(--gold);border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer}
+.dots{position:absolute;bottom:70px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:20}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(232,185,74,.25);cursor:pointer}
+.dot.on{background:var(--gold)}
+/* 小游戏 */
+.game-wrap{width:min(720px,100%);text-align:center}
+.hud{display:flex;justify-content:space-around;margin-bottom:14px;color:var(--gold);font-size:15px;letter-spacing:1px}
+.arena{position:relative;height:360px;border-radius:18px;border:1px solid rgba(232,185,74,.25);background:
+  radial-gradient(circle at 50% 80%, rgba(140,20,16,.4), transparent 60%), rgba(255,255,255,.03);overflow:hidden}
+.drum{position:absolute;bottom:34px;width:110px;height:110px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:800;letter-spacing:2px;background:radial-gradient(circle,#3b0907,#1a0504);cursor:pointer;user-select:none}
+.drum::before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(232,185,74,.55)}
+.d1{left:12%}.d2{left:50%;transform:translateX(-50%)}.d3{right:12%}
+#light{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff,var(--gold));box-shadow:0 0 18px var(--gold);top:0;left:50%;transform:translateX(-50%);z-index:99;display:none;pointer-events:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(7,4,3,.72);z-index:100;text-align:center;padding:20px}
+.overlay h3{color:var(--gold);font-size:26px;letter-spacing:4px;margin-bottom:12px}
+.overlay p{color:var(--muted);margin-bottom:16px}
+/* 弹窗 */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;padding:24px}
+.modal.show{display:flex}
+.modal-box{width:min(520px,100%);background:#1c100b;border:1px solid var(--gold);border-radius:16px;padding:24px;position:relative}
+.modal-box h3{color:var(--gold);margin-bottom:12px;letter-spacing:2px}
+.modal-box p{line-height:1.8;color:#e7dcc6}
+.close{position:absolute;right:14px;top:10px;color:var(--muted);font-size:24px;cursor:pointer;background:none;border:none}
+.toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);color:var(--gold);font-size:22px;font-weight:800;letter-spacing:3px;z-index:300;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 封面 -->
+  <section class="page cover active">
+    <div class="seal">鼓</div>
+    <h1>黑衣红鼓<br>鼓阵如山</h1>
+    <div class="line"></div>
+    <div class="sub">凉州攻鼓子 · 手机 H5</div>
+    <button class="btn" onclick="go(1)">进入篇章</button>
+  </section>
+
+  <!-- 目录 -->
+  <section class="page">
+    <div class="kicker">CONTENTS</div>
+    <h2 class="title">篇章导览</h2>
+    <div class="toc">
+      <div class="toc-item" onclick="go(2)"><b>壹 · 千年鼓韵</b><span>历史渊源</span></div>
+      <div class="toc-item" onclick="go(3)"><b>贰 · 武士装束</b><span>黑衣红鼓</span></div>
+      <div class="toc-item" onclick="go(4)"><b>叁 · 鼓阵如山</b><span>经典阵形</span></div>
+      <div class="toc-item" onclick="go(5)"><b>肆 · 三鼓点</b><span>互动小游戏</span></div>
+      <div class="toc-item" onclick="go(6)"><b>伍 · 传承档案</b><span>守护与新生</span></div>
+    </div>
+  </section>
+
+  <!-- 历史 -->
+  <section class="page">
+    <div class="kicker">壹</div>
+    <h2 class="title">千年鼓韵</h2>
+    <div class="card">
+      <p>凉州攻鼓子流传于甘肃武威凉州一带，以雄浑的鼓点、威武的气势著称。表演者黑衣裹身、红鼓贴身，鼓阵开合如山岳推进，是河西民间鼓舞中极具辨识度的代表。</p>
+    </div>
+    <button class="btn ghost" onclick="go(1)">返回目录</button>
+  </section>
+
+  <!-- 装束 -->
+  <section class="page">
+    <div class="kicker">贰</div>
+    <h2 class="title">武士装束</h2>
+    <div class="grid2">
+      <div class="card clickable" onclick="openModal('帽饰','黑巾裹首，英气利落，与整体黑衣红鼓形成对比。')"><span class="tag">01</span><p>帽饰</p></div>
+      <div class="card clickable" onclick="openModal('十三太保衣','黑衣劲装，便于腾挪击打，呈现古代武士风貌。')"><span class="tag">02</span><p>十三太保衣</p></div>
+      <div class="card clickable" onclick="openModal('灯笼裤','裤型宽松，踏步转身时富有动势。')"><span class="tag">03</span><p>灯笼裤</p></div>
+      <div class="card clickable" onclick="openModal('快靴','轻便合脚，支撑快速走位与阵形变换。')"><span class="tag">04</span><p>快靴</p></div>
+      <div class="card clickable" onclick="openModal('妆容','眉眼有神，强化威武肃穆的舞台气质。')"><span class="tag">05</span><p>妆容</p></div>
+      <div class="card clickable" onclick="openModal('腰鼓','红鼓贴身，鼓声沉雄，是全舞核心。')"><span class="tag">06</span><p>腰鼓</p></div>
+      <div class="card clickable" onclick="openModal('鼓槌','双手交替攻鼓，节奏铿锵，动作干脆有力。')"><span class="tag">07</span><p>鼓槌</p></div>
+    </div>
+    <button class="btn ghost" onclick="go(1)">返回目录</button>
+  </section>
+
+  <!-- 阵形 -->
+  <section class="page">
+    <div class="kicker">叁</div>
+    <h2 class="title">鼓阵如山</h2>
+    <div class="grid2">
+      <div class="card clickable" onclick="openModal('一字长阵','鼓队列开，鼓声齐起，如阵线横展。')"><span class="tag">阵形 A</span><p>一字长阵</p></div>
+      <div class="card clickable" onclick="openModal('合围阵','队伍向内收拢，层层围合，气势收紧。')"><span class="tag">阵形 B</span><p>合围阵</p></div>
+      <div class="card clickable" onclick="openModal('冲锋阵','鼓点加速，队列向前推进，如山洪奔涌。')"><span class="tag">阵形 C</span><p>冲锋阵</p></div>
+    </div>
+    <button class="btn ghost" onclick="go(1)">返回目录</button>
+  </section>
+
+  <!-- 小游戏：保留板块，无使用说明 -->
+  <section class="page">
+    <div class="kicker">肆</div>
+    <h2 class="title">三鼓点</h2>
+    <div class="game-wrap">
+      <div class="hud">
+        <div>得分：<span id="score">0</span></div>
+        <div>连击：<span id="combo">0</span></div>
+        <div>剩余：<span id="time">20</span>s</div>
+      </div>
+      <div class="arena" id="arena">
+        <div id="light"></div>
+        <div class="drum d1" data-d="0" onclick="hit(0)">左鼓</div>
+        <div class="drum d2" data-d="1" onclick="hit(1)">中鼓</div>
+        <div class="drum d3" data-d="2" onclick="hit(2)">右鼓</div>
+        <div class="overlay" id="overlay">
+          <h3 id="ovTitle">准备落鼓</h3>
+          <p id="ovText">光点落到鼓面时敲响对应鼓</p>
+          <button class="btn" id="startBtn" onclick="startGame()">开始</button>
+        </div>
+      </div>
+      <button class="btn ghost" onclick="quitGame()">退出小游戏</button>
+    </div>
+  </section>
+
+  <!-- 传承 -->
+  <section class="page">
+    <div class="kicker">伍</div>
+    <h2 class="title">传承档案</h2>
+    <div class="card">
+      <p>从乡野社火到舞台展演，攻鼓子依靠一代代艺人传习。记录鼓点、装束、阵形与口述故事，让这份河西鼓声继续被听见、被记住。</p>
+    </div>
+    <button class="btn ghost" onclick="go(1)">返回目录</button>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="dots" id="dots"></div>
+  <div class="nav">
+    <button onclick="prevPage()">上一页</button>
+    <button onclick="nextPage()">下一页</button>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <button class="close" onclick="closeModal()">×</button>
+      <h3 id="mTitle"></h3>
+      <p id="mText"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const pages=[...document.querySelectorAll('.page')];
+let cur=0;
+const dotsBox=document.getElementById('dots');
+pages.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' on':'');
+  d.onclick=()=>go(i);
+  dotsBox.appendChild(d);
+});
+function go(i){
+  if(i===5) resetGame();
+  pages[cur].classList.remove('active');
+  cur=i;
+  pages[cur].classList.add('active');
+  [...dotsBox.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+}
+function nextPage(){ if(cur<pages.length-1) go(cur+1); }
+function prevPage(){ if(cur>0) go(cur-1); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') nextPage();
+  if(e.key==='ArrowLeft') prevPage();
+});
+let tx=0,ty=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){ dx<0?nextPage():prevPage(); }
+});
+
+function openModal(t,x){
+  document.getElementById('mTitle').textContent=t;
+  document.getElementById('mText').textContent=x;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+/* 小游戏：光点从上方垂直落到所选鼓圆心 */
+let raf=null, timer=null, running=false;
+let score=0, combo=0, timeLeft=20;
+let target=-1, lightY=0, lightX=0, speed=3.2;
+const light=document.getElementById('light');
+const arena=document.getElementById('arena');
+const drums=[...document.querySelectorAll('.drum')];
+
+function toast(t){
+  const el=document.getElementById('toast');
+  el.textContent=t;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'),700);
+}
+function resetGame(){
+  stopLoop();
+  running=false;
+  score=0;combo=0;timeLeft=20;target=-1;lightY=0;
+  document.getElementById('score').textContent=0;
+  document.getElementById('combo').textContent=0;
+  document.getElementById('time').textContent=20;
+  light.style.display='none';
+  document.getElementById('overlay').style.display='flex';
+  document.getElementById('ovTitle').textContent='准备落鼓';
+  document.getElementById('ovText').textContent='光点落到鼓面时敲响对应鼓';
+  document.getElementById('startBtn').textContent='开始';
+}
+function quitGame(){
+  resetGame();
+  go(1);
+}
+function startGame(){
+  score=0;combo=0;timeLeft=20;
+  document.getElementById('overlay').style.display='none';
+  running=true;
+  tickTime();
+  spawn();
+  loop();
+}
+function tickTime(){
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('time').textContent=timeLeft;
+    if(timeLeft<=0) endGame();
+  },1000);
+}
+function spawn(){
+  target=Math.floor(Math.random()*3);
+  const r=arena.getBoundingClientRect();
+  const dr=drums[target].getBoundingClientRect();
+  lightX=dr.left-r.left+dr.width/2-11;
+  lightY=-24;
+  speed=2.6+Math.random()*1.6;
+  light.style.display='block';
+  light.style.left=lightX+'px';
+  light.style.top=lightY+'px';
+}
+function loop(){
+  if(!running) return;
+  lightY+=speed;
+  light.style.top=lightY+'px';
+  const r=arena.getBoundingClientRect();
+  const dr=drums[target].getBoundingClientRect();
+  const centerY=dr.top-r.top+dr.height/2;
+  // 到达鼓面中心附近判定窗口
+  if(lightY>=centerY-46 && lightY<=centerY+46){
+    // 等待玩家点击；若越过则落空
+  }
+  if(lightY>centerY+46){
+    combo=0;
+    document.getElementById('combo').textContent=0;
+    toast('落空');
+    spawn();
+  }
+  raf=requestAnimationFrame(loop);
+}
+function hit(i){
+  if(!running) return;
+  if(i!==target){
+    combo=0;
+    document.getElementById('combo').textContent=0;
+    toast('错鼓');
+    return;
+  }
+  const r=arena.getBoundingClientRect();
+  const dr=drums[i].getBoundingClientRect();
+  const centerY=dr.top-r.top+dr.height/2;
+  const dist=Math.abs(lightY-centerY);
+  if(dist<=24){
+    score+=12; combo++; toast('完美 12');
+  }else if(dist<=46){
+    score+=6; combo++; toast('踩准 6');
+  }else{
+    combo=0; toast('时机不对');
+  }
+  document.getElementById('score').textContent=score;
+  document.getElementById('combo').textContent=combo;
+  spawn();
+}
+function endGame(){
+  running=false;
+  stopLoop();
+  light.style.display='none';
+  const ov=document.getElementById('overlay');
+  ov.style.display='flex';
+  document.getElementById('ovTitle').textContent='鼓点收束';
+  let rank='初学击鼓';
+  if(score>=120) rank='攻鼓传人';
+  else if(score>=70) rank='鼓阵好手';
+  else if(score>=30) rank='渐入鼓韵';
+  document.getElementById('ovText').textContent='得分 '+score+'｜'+rank;
+  document.getElementById('startBtn').textContent='再来一次';
+}
+function stopLoop(){
+  cancelAnimationFrame(raf);
+  clearInterval(timer);
+}
+</script>
+</body>
+</html>
